@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=240, initial-scale=1.0, user-scalable=no">
+<title>Lite Messenger</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+  body { width: 240px; height: 320px; background: #fff; color: #000; overflow: hidden; font-size: 13px; }
+  .header { background: #0084ff; color: #fff; padding: 8px; font-weight: bold; text-align: center; }
+  .screen { display: none; padding: 10px; height: 285px; flex-direction: column; justify-content: space-between; }
+  .active { display: flex; }
+  input { width: 100%; padding: 6px; margin-bottom: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; }
+  button { width: 100%; padding: 7px; background: #0084ff; color: #fff; border: none; border-radius: 4px; font-weight: bold; }
+  input:focus, button:focus, .chat-item:focus { outline: 2px solid #ff9800; background: #e3f2fd; }
+  .chat-list { overflow-y: auto; flex: 1; }
+  .chat-item { padding: 8px 6px; border-bottom: 1px solid #eee; }
+  .msg-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px; }
+  .msg { padding: 6px 8px; border-radius: 10px; max-width: 80%; font-size: 12px; }
+  .in { background: #f1f0f0; align-self: flex-start; }
+  .out { background: #0084ff; color: #fff; align-self: flex-end; }
+  .reply-bar { display: flex; gap: 4px; }
+  .reply-bar input { margin: 0; flex: 1; }
+  .reply-bar button { width: auto; padding: 6px 10px; }
+</style>
+</head>
+<body>
+
+<div class="header" id="title">Messenger Lite</div>
+
+<!-- Màn hình đăng nhập -->
+<div class="screen active" id="login-screen">
+  <div>
+    <p style="margin-bottom:10px; color:#555; font-size:12px;">Đăng nhập tài khoản (Demo)</p>
+    <input type="text" id="user" placeholder="Email hoặc SĐT" tabindex="1">
+    <input type="password" id="pass" placeholder="Mật khẩu" tabindex="2">
+    <button onclick="login()" tabindex="3">Đăng nhập</button>
+  </div>
+  <p style="font-size:10px; color:#888; text-align:center;">Dùng phím lên/xuống để chọn</p>
+</div>
+
+<!-- Màn hình danh sách chat -->
+<div class="screen" id="list-screen">
+  <div class="chat-list">
+    <div class="chat-item" tabindex="1" onclick="openChat('Minh Anh')"><b>Minh Anh</b><br><small>Đang làm gì đó?</small></div>
+    <div class="chat-item" tabindex="2" onclick="openChat('Nhóm Học Tập')"><b>Nhóm Học Tập</b><br><small>Tối nay họp nhé</small></div>
+    <div class="chat-item" tabindex="3" onclick="openChat('Tuấn Kiệt')"><b>Tuấn Kiệt</b><br><small>Ok bạn ơi</small></div>
+  </div>
+  <button onclick="logout()" tabindex="4" style="background:#777;">Đăng xuất</button>
+</div>
+
+<!-- Màn hình nhắn tin -->
+<div class="screen" id="chat-screen">
+  <div class="msg-box" id="messages">
+    <div class="msg in">Chào bạn, khỏe không?</div>
+  </div>
+  <div class="reply-bar">
+    <input type="text" id="msg-input" placeholder="Nhập tin..." tabindex="1">
+    <button onclick="sendMsg()" tabindex="2">Gửi</button>
+  </div>
+  <button onclick="backToList()" tabindex="3" style="margin-top:4px; background:#777; padding:4px;">Quay lại</button>
+</div>
+
+<script>
+  function show(id, title) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('title').innerText = title;
+    const first = document.querySelector('#' + id + ' [tabindex="1"]');
+    if (first) first.focus();
+  }
+  function login() {
+    if (!document.getElementById('user').value) return alert('Nhập tài khoản!');
+    show('list-screen', 'Đoạn chat');
+  }
+  function openChat(name) {
+    show('chat-screen', name);
+  }
+  function sendMsg() {
+    const inp = document.getElementById('msg-input');
+    if (!inp.value.trim()) return;
+    const div = document.createElement('div');
+    div.className = 'msg out';
+    div.innerText = inp.value;
+    document.getElementById('messages').appendChild(div);
+    inp.value = '';
+    inp.focus();
+  }
+  function backToList() { show('list-screen', 'Đoạn chat'); }
+  function logout() { show('login-screen', 'Messenger Lite'); }
+
+  // Hỗ trợ phím lên/xuống cho điện thoại phổ thông
+  document.addEventListener('keydown', function(e) {
+    const focusables = Array.from(document.querySelectorAll('.screen.active [tabindex]'));
+    const idx = focusables.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' && idx > -1 && idx < focusables.length - 1) {
+      focusables[idx + 1].focus(); e.preventDefault();
+    } else if (e.key === 'ArrowUp' && idx > 0) {
+      focusables[idx - 1].focus(); e.preventDefault();
+    } else if (e.key === 'Enter' && document.activeElement.classList.contains('chat-item')) {
+      document.activeElement.click();
+    }
+  });
+</script>
+</body>
+</html>
